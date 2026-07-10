@@ -56,3 +56,26 @@ class MinioStorageAdapter(FileStoragePort):
                 content = await stream.read()
             logger.debug(f"File downloaded from MinIO: {file_uri}")
             return content
+
+    async def setup_bucket(self) -> None:
+        """
+        Ensures the bucket exists, creating it if it does not.
+        """
+        try:
+            async with self._session.client(
+                "s3",
+                endpoint_url=self.endpoint_url,
+                aws_access_key_id=self.access_key,
+                aws_secret_access_key=self.secret_key,
+            ) as s3_client:
+                response = await s3_client.list_buckets()
+                buckets = [b["Name"] for b in response.get("Buckets", [])]
+                if self.bucket_name not in buckets:
+                    logger.info(f"Bucket '{self.bucket_name}' not found. Creating it...")
+                    await s3_client.create_bucket(Bucket=self.bucket_name)
+                    logger.info(f"Bucket '{self.bucket_name}' created successfully.")
+                else:
+                    logger.info(f"Bucket '{self.bucket_name}' already exists.")
+        except Exception as e:
+            logger.error(f"Failed to setup MinIO bucket: {e}")
+            raise

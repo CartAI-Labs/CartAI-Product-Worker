@@ -4,6 +4,7 @@ from typing import AsyncGenerator
 
 import uvicorn
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from src.application.process_catalog import ProcessCatalogUseCase
 from src.config import settings
@@ -41,6 +42,11 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     Manages background connections when the server starts and stops.
     """
     logger.info("Starting CartAI Product Worker...")
+
+    # Auto-provision MinIO bucket
+    if settings.minio_auto_provision:
+        await storage_adapter.setup_bucket()
+
     init_api(event_publisher=kafka_publisher, storage_port=storage_adapter)
 
     await kafka_publisher.start()
@@ -56,6 +62,14 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 # --- FASTAPI INSTANCE ---
 app = FastAPI(
     title="CartAI Product Worker", description="Async ingestion and AI processing for catalogs", lifespan=lifespan
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=settings.cors_methods,
+    allow_headers=settings.cors_headers,
 )
 
 app.include_router(api_router)

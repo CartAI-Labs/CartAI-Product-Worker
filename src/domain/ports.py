@@ -1,4 +1,5 @@
 from typing import Protocol
+
 from src.domain.product import ProductSchema
 
 
@@ -7,7 +8,7 @@ class FileStoragePort(Protocol):
     Driven Port (Output).
     Defines the contract for interacting with object storage (S3 / MinIO).
     """
-    
+
     async def upload_file(self, file_name: str, content: bytes) -> str:
         """Uploads a file to storage and returns its unique URI (e.g., s3://...)."""
         ...
@@ -20,14 +21,14 @@ class FileStoragePort(Protocol):
 class EventPublisherPort(Protocol):
     """
     Driven Port (Output).
-    Defines the contract for publishing events (e.g., to Kafka) without coupling 
+    Defines the contract for publishing events (e.g., to Kafka) without coupling
     the domain to any specific messaging technology.
     """
-    
+
     async def publish_raw_catalog_received(self, file_uri: str) -> None:
         """Publishes the internal event that a new catalog has been uploaded to S3."""
         ...
-        
+
     async def publish_product_ready(self, product: ProductSchema) -> None:
         """Publishes a successfully extracted product to the downstream system."""
         ...
@@ -42,7 +43,7 @@ class AiExtractionPort(Protocol):
     Driven Port (Output).
     Defines the contract for the AI engine to extract products from a document.
     """
-    
+
     async def extract_products_from_text(self, text_content: str) -> list[ProductSchema]:
         """
         Takes raw extracted text and returns a structured list of ProductSchemas.

@@ -1,4 +1,5 @@
 from typing import Any
+
 from pydantic import BaseModel, Field
 
 
@@ -7,43 +8,27 @@ class ProductSchema(BaseModel):
     Strict domain model for product extraction.
     LLMs/VLMs must return a JSON that validates against this schema using Instructor.
     """
+
     # Identification
-    sku: str | None = Field(
-        default=None, 
-        description="Unique identifier of the product in the catalog (if it exists)."
-    )
-    name: str = Field(
-        description="Full name of the product."
-    )
-    
+    sku: str | None = Field(default=None, description="Unique identifier of the product in the catalog (if it exists).")
+    name: str = Field(description="Full name of the product.")
+
     # Categorization
-    category: str = Field(
-        description="Main category the product belongs to."
-    )
-    brand: str | None = Field(
-        default=None, 
-        description="Brand or manufacturer of the product."
-    )
-    
+    category: str = Field(description="Main category the product belongs to.")
+    brand: str | None = Field(default=None, description="Brand or manufacturer of the product.")
+
     # Price
-    price: float | None = Field(
-        default=None, 
-        description="Numeric price of the product. Extract only the number."
-    )
-    currency: str | None = Field(
-        default=None, 
-        description="Currency of the price (e.g. 'EUR', 'USD')."
-    )
-    
+    price: float | None = Field(default=None, description="Numeric price of the product. Extract only the number.")
+    currency: str | None = Field(default=None, description="Currency of the price (e.g. 'EUR', 'USD').")
+
     # Dynamic Data
     attributes: dict[str, Any] = Field(
         default_factory=dict,
         description=(
-            "Dictionary for any other technical specification, ingredient, "
-            "measurement, or variable feature you find."
-        )
+            "Dictionary for any other technical specification, ingredient, measurement, or variable feature you find."
+        ),
     )
-    
+
     # HITL (Human-In-The-Loop) and Observability metadata
     confidence_score: float = Field(
         description="Score from 0 to 100 indicating your confidence level in the extraction."

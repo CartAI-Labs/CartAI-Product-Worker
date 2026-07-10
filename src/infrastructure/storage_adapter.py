@@ -1,8 +1,11 @@
 import logging
+
 from aioboto3 import Session
+
 from src.domain.ports import FileStoragePort
 
 logger = logging.getLogger(__name__)
+
 
 class MinioStorageAdapter(FileStoragePort):
     """
@@ -25,13 +28,9 @@ class MinioStorageAdapter(FileStoragePort):
             "s3",
             endpoint_url=self.endpoint_url,
             aws_access_key_id=self.access_key,
-            aws_secret_access_key=self.secret_key
+            aws_secret_access_key=self.secret_key,
         ) as s3_client:
-            await s3_client.put_object(
-                Bucket=self.bucket_name,
-                Key=file_name,
-                Body=content
-            )
+            await s3_client.put_object(Bucket=self.bucket_name, Key=file_name, Body=content)
             uri = f"s3://{self.bucket_name}/{file_name}"
             logger.info(f"File uploaded to MinIO: {uri}")
             return uri
@@ -42,14 +41,14 @@ class MinioStorageAdapter(FileStoragePort):
         """
         if not file_uri.startswith(f"s3://{self.bucket_name}/"):
             raise ValueError(f"Invalid URI format or bucket mismatch: {file_uri}")
-            
+
         file_key = file_uri.replace(f"s3://{self.bucket_name}/", "")
-        
+
         async with self._session.client(
             "s3",
             endpoint_url=self.endpoint_url,
             aws_access_key_id=self.access_key,
-            aws_secret_access_key=self.secret_key
+            aws_secret_access_key=self.secret_key,
         ) as s3_client:
             response = await s3_client.get_object(Bucket=self.bucket_name, Key=file_key)
             # We must await the read of the async stream in aioboto3

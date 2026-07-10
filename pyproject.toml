@@ -29,7 +29,9 @@ build-backend = "poetry.core.masonry.api"
 [dependency-groups]
 dev = [
     "ruff (>=0.15.20,<0.16.0)",
-    "mypy (>=2.2.0,<3.0.0)"
+    "mypy (>=2.2.0,<3.0.0)",
+    "pytest (>=9.1.1,<10.0.0)",
+    "pytest-asyncio (>=1.4.0,<2.0.0)"
 ]
 
 [tool.ruff]
@@ -43,3 +45,6 @@ select = ["E", "F", "I"] # Errores, Fallos lógicos y ordenación de Imports (Is
 python_version = "3.12"
 strict = true
 ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

@@ -60,6 +60,7 @@ class MinioStorageAdapter(FileStoragePort):
     async def setup_bucket(self) -> None:
         """
         Ensures the bucket exists, creating it if it does not.
+        Also enforces a 7-day expiration lifecycle policy on the bucket.
         """
         try:
             async with self._session.client(
@@ -76,6 +77,22 @@ class MinioStorageAdapter(FileStoragePort):
                     logger.info(f"Bucket '{self.bucket_name}' created successfully.")
                 else:
                     logger.info(f"Bucket '{self.bucket_name}' already exists.")
+
+                # Apply 7-day retention lifecycle policy
+                lifecycle_config = {
+                    "Rules": [
+                        {
+                            "ID": "Expire Old Catalogs Weekly",
+                            "Filter": {"Prefix": ""},
+                            "Status": "Enabled",
+                            "Expiration": {"Days": 7},
+                        }
+                    ]
+                }
+                await s3_client.put_bucket_lifecycle_configuration(
+                    Bucket=self.bucket_name, LifecycleConfiguration=lifecycle_config
+                )
+                logger.info(f"Enforced 7-day retention policy on '{self.bucket_name}'.")
         except Exception as e:
             logger.error(f"Failed to setup MinIO bucket: {e}")
             raise

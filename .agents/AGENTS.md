@@ -53,4 +53,5 @@ The worker never blocks the HTTP client:
 
 ## 7. Git Flow & Agent Behavior
 * **STRICT RULE (Git):** Do not execute `git commit` or push changes without the user's direct and explicit instruction.
+* **STRICT RULE (Linear):** Every git commit message MUST be prefixed with the relevant Linear ticket ID (e.g., `[CAR-21] feat: ...`).
 * **STRICT RULE (Ruff):** You MUST execute `poetry run ruff check --fix .` and `poetry run ruff format .` IMMEDIATAMENTE AFTER creating or modifying any file. This ensures the user reviews clean code. Always run it before creating a commit.

@@ -8,6 +8,10 @@ authors = [
 license = "GPL-3.0 license"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi (>=0.139.0,<0.140.0)",
+    "uvicorn (>=0.51.0,<0.52.0)",
+    "python-multipart (>=0.0.32,<0.0.33)",
+    "aioboto3 (>=15.5.0,<16.0.0)"
 ]
 
 

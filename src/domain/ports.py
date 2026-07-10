@@ -2,6 +2,21 @@ from typing import Protocol
 from src.domain.product import ProductSchema
 
 
+class FileStoragePort(Protocol):
+    """
+    Driven Port (Output).
+    Defines the contract for interacting with object storage (S3 / MinIO).
+    """
+    
+    async def upload_file(self, file_name: str, content: bytes) -> str:
+        """Uploads a file to storage and returns its unique URI (e.g., s3://...)."""
+        ...
+
+    async def download_file(self, file_uri: str) -> bytes:
+        """Downloads a file from storage given its URI."""
+        ...
+
+
 class EventPublisherPort(Protocol):
     """
     Driven Port (Output).
@@ -9,6 +24,10 @@ class EventPublisherPort(Protocol):
     the domain to any specific messaging technology.
     """
     
+    async def publish_raw_catalog_received(self, file_uri: str) -> None:
+        """Publishes the internal event that a new catalog has been uploaded to S3."""
+        ...
+        
     async def publish_product_ready(self, product: ProductSchema) -> None:
         """Publishes a successfully extracted product to the downstream system."""
         ...

@@ -49,3 +49,15 @@ class AiExtractionPort(Protocol):
         Takes raw file bytes (image or text) and returns a structured list of ProductSchemas.
         """
         ...
+
+
+class TranslationPort(Protocol):
+    """
+    Defines the contract for an external translation service.
+    """
+
+    async def translate_text(self, text: str, target_language: str) -> str:
+        """
+        Translates a given text into the target language.
+        """
+        ...

@@ -1,7 +1,7 @@
 import logging
 import mimetypes
 
-from src.domain.ports import AiExtractionPort, EventPublisherPort, FileStoragePort
+from src.domain.ports import AiExtractionPort, EventPublisherPort, FileStoragePort, TranslationPort
 from src.domain.product import ProductSchema
 
 logger = logging.getLogger(__name__)
@@ -15,7 +15,12 @@ class ProcessCatalogUseCase:
     """
 
     def __init__(
-        self, ai_gateway: AiExtractionPort, event_publisher: EventPublisherPort, storage: FileStoragePort
+        self,
+        ai_gateway: AiExtractionPort,
+        event_publisher: EventPublisherPort,
+        storage: FileStoragePort,
+        translator: TranslationPort,
+        target_language: str = "es",
     ) -> None:
         """
         Constructor Dependency Injection.
@@ -23,6 +28,8 @@ class ProcessCatalogUseCase:
         self.ai_gateway = ai_gateway
         self.event_publisher = event_publisher
         self.storage = storage
+        self.translator = translator
+        self.target_language = target_language
 
     async def execute(self, s3_uri: str) -> None:
         """
@@ -43,9 +50,18 @@ class ProcessCatalogUseCase:
             # 2. Extract structured data using the AI Port
             products: list[ProductSchema] = await self.ai_gateway.extract_products_from_file(file_bytes, mime_type)
 
-            # 3. Iterate and publish
+            # 3. Translate and publish
             for product in products:
-                await self.event_publisher.publish_product_ready(product)
+                try:
+                    if product.description:
+                        translated_desc = await self.translator.translate_text(
+                            product.description, self.target_language
+                        )
+                        product.description = translated_desc
+
+                    await self.event_publisher.publish_product_ready(product)
+                except Exception as e:
+                    logger.error(f"Failed to process product {product.sku}: {str(e)}")
 
             logger.info(f"Successfully processed and published {len(products)} products from {s3_uri}.")
 

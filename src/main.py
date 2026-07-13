@@ -14,6 +14,7 @@ from src.infrastructure.api import router as api_router
 from src.infrastructure.kafka_adapter import KafkaEventPublisher
 from src.infrastructure.kafka_consumer import KafkaBackgroundConsumer
 from src.infrastructure.storage_adapter import MinioStorageAdapter
+from src.infrastructure.translation_adapter import GCPTranslationAdapter
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger(__name__)
@@ -32,7 +33,15 @@ ai_adapter = LiteLLMAdapter(
     model_name=settings.llm_model, allowed_mime_types=settings.allowed_mime_types, api_base=settings.llm_base_url
 )
 
-use_case = ProcessCatalogUseCase(ai_gateway=ai_adapter, event_publisher=kafka_publisher, storage=storage_adapter)
+translation_adapter = GCPTranslationAdapter(project_id=settings.gcp_project_id)
+
+use_case = ProcessCatalogUseCase(
+    ai_gateway=ai_adapter,
+    event_publisher=kafka_publisher,
+    storage=storage_adapter,
+    translator=translation_adapter,
+    target_language=settings.target_language,
+)
 
 kafka_consumer = KafkaBackgroundConsumer(bootstrap_servers=settings.kafka_broker, use_case=use_case)
 

@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     cors_methods: list[str] = Field(default=["*"], alias="CORS_METHODS")
     cors_origins: list[str] = Field(default=["http://localhost:5173", "http://127.0.0.1:5173"], alias="CORS_ORIGINS")
 
+    # GCP
+    gcp_project_id: str = Field(default="cartai-dev-123", alias="GCP_PROJECT_ID")
+    target_language: str = Field(default="es", alias="TARGET_LANGUAGE")
+
     # Kafka
     kafka_broker: str = "localhost:9092"
 

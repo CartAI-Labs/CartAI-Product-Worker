@@ -12,6 +12,9 @@ class ProductSchema(BaseModel):
     # Identification
     sku: str | None = Field(default=None, description="Unique identifier of the product in the catalog (if it exists).")
     name: str = Field(description="Full name of the product.")
+    description: str = Field(
+        description="A detailed, commercial description of the product highlighting its key features and benefits."
+    )
 
     # Categorization
     category: str = Field(description="Main category the product belongs to.")

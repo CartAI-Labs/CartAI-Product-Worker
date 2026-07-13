@@ -1,4 +1,5 @@
 import logging
+import mimetypes
 
 from src.domain.ports import AiExtractionPort, EventPublisherPort, FileStoragePort
 from src.domain.product import ProductSchema
@@ -34,12 +35,13 @@ class ProcessCatalogUseCase:
 
         try:
             # 1. Download file from storage
-            # Assuming the AI port expects text for now (we'll adapt this for Surya OCR/PDFs later)
             file_bytes = await self.storage.download_file(s3_uri)
-            document_content = file_bytes.decode("utf-8", errors="ignore")
+            mime_type, _ = mimetypes.guess_type(s3_uri)
+            if not mime_type:
+                mime_type = "application/octet-stream"
 
             # 2. Extract structured data using the AI Port
-            products: list[ProductSchema] = await self.ai_gateway.extract_products_from_text(document_content)
+            products: list[ProductSchema] = await self.ai_gateway.extract_products_from_file(file_bytes, mime_type)
 
             # 3. Iterate and publish
             for product in products:

@@ -44,8 +44,8 @@ class AiExtractionPort(Protocol):
     Defines the contract for the AI engine to extract products from a document.
     """
 
-    async def extract_products_from_text(self, text_content: str) -> list[ProductSchema]:
+    async def extract_products_from_file(self, file_bytes: bytes, mime_type: str) -> list[ProductSchema]:
         """
-        Takes raw extracted text and returns a structured list of ProductSchemas.
+        Takes raw file bytes (image or text) and returns a structured list of ProductSchemas.
         """
         ...

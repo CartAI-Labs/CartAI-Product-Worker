@@ -28,7 +28,9 @@ storage_adapter = MinioStorageAdapter(
     bucket_name=settings.minio_bucket,
 )
 
-ai_adapter = LiteLLMAdapter(model_name=settings.llm_model, api_base=settings.llm_base_url)
+ai_adapter = LiteLLMAdapter(
+    model_name=settings.llm_model, allowed_mime_types=settings.allowed_mime_types, api_base=settings.llm_base_url
+)
 
 use_case = ProcessCatalogUseCase(ai_gateway=ai_adapter, event_publisher=kafka_publisher, storage=storage_adapter)
 

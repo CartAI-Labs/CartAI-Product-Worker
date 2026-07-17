@@ -25,10 +25,17 @@ class LiteLLMAdapter(AiExtractionPort):
     LiteLLM & Instructor implementation of the AiExtractionPort.
     """
 
-    def __init__(self, model_name: str, allowed_mime_types: set[str], api_base: str | None = None) -> None:
+    def __init__(
+        self,
+        model_name: str,
+        allowed_mime_types: set[str],
+        api_base: str | None = None,
+        num_ctx: int | None = None,
+    ) -> None:
         self.model_name = model_name
         self.allowed_mime_types = allowed_mime_types
         self.api_base = api_base
+        self.num_ctx = num_ctx
         # Instructor "patches" the LiteLLM async completion function
         # to natively support Pydantic response models. We use JSON mode for better local LLM support.
         self.client = instructor.from_litellm(litellm.acompletion, mode=instructor.Mode.JSON)
@@ -73,6 +80,11 @@ class LiteLLMAdapter(AiExtractionPort):
         # If we use a local model like Ollama, we pass the custom endpoint
         if self.api_base:
             kwargs["api_base"] = self.api_base
+
+        # Ollama defaults to a 4096-token context window, which the base64-encoded
+        # image plus the Instructor JSON schema can easily exceed.
+        if self.model_name.startswith("ollama/") and self.num_ctx:
+            kwargs["num_ctx"] = self.num_ctx
 
         try:
             # Await the async network call to the LLM

@@ -8,17 +8,18 @@ authors = [
 license = "GPL-3.0 license"
 requires-python = ">=3.12,<3.14"
 dependencies = [
-    "fastapi (>=0.139.0,<0.140.0)",
-    "uvicorn (>=0.51.0,<0.52.0)",
-    "python-multipart (>=0.0.32,<0.0.33)",
     "aioboto3 (>=15.5.0,<16.0.0)",
-    "litellm (>=1.91.1,<2.0.0)",
-    "langgraph (>=1.2.9,<2.0.0)",
-    "instructor (>=1.15.4,<2.0.0)",
-    "pydantic (>=2.13.4,<3.0.0)",
     "aiokafka (>=0.14.0,<0.15.0)",
+    "fastapi (>=0.139.0,<0.140.0)",
+    "google-cloud-translate (>=3.27.0,<4.0.0)",
+    "instructor (>=1.15.4,<2.0.0)",
+    "langgraph (>=1.2.9,<2.0.0)",
+    "litellm (>=1.91.1,<2.0.0)",
+    "pydantic (>=2.13.4,<3.0.0)",
+    "pydantic-settings (>=2.14.2,<3.0.0)",
+    "python-multipart (>=0.0.32,<0.0.33)",
     "surya-ocr (>=0.21.1,<0.22.0)",
-    "pydantic-settings (>=2.14.2,<3.0.0)"
+    "uvicorn (>=0.51.0,<0.52.0)"
 ]
 
 
@@ -28,10 +29,10 @@ build-backend = "poetry.core.masonry.api"
 
 [dependency-groups]
 dev = [
-    "ruff (>=0.15.20,<0.16.0)",
     "mypy (>=2.2.0,<3.0.0)",
     "pytest (>=9.1.1,<10.0.0)",
-    "pytest-asyncio (>=1.4.0,<2.0.0)"
+    "pytest-asyncio (>=1.4.0,<2.0.0)",
+    "ruff (>=0.15.20,<0.16.0)"
 ]
 
 [tool.ruff]

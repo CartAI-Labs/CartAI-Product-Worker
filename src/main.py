@@ -29,7 +29,10 @@ storage_adapter = MinioStorageAdapter(
 )
 
 ai_adapter = LiteLLMAdapter(
-    model_name=settings.llm_model, allowed_mime_types=settings.allowed_mime_types, api_base=settings.llm_base_url
+    model_name=settings.llm_model,
+    allowed_mime_types=settings.allowed_mime_types,
+    api_base=settings.llm_base_url,
+    num_ctx=settings.llm_num_ctx,
 )
 
 use_case = ProcessCatalogUseCase(ai_gateway=ai_adapter, event_publisher=kafka_publisher, storage=storage_adapter)

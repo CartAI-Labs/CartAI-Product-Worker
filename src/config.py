@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     )
     llm_base_url: str = Field(default="http://localhost:11434", alias="LLM_BASE_URL")
     llm_model: str = Field(default="ollama/qwen2.5vl:3b", alias="LLM_MODEL")
+    llm_num_ctx: int = Field(default=8192, alias="LLM_NUM_CTX")
 
     # CORS
     cors_headers: list[str] = Field(default=["*"], alias="CORS_HEADERS")

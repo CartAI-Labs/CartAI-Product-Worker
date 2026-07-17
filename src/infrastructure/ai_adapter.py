@@ -1,12 +1,14 @@
 import asyncio
 import base64
 import logging
+from typing import AsyncIterator
 
 import fitz
 import instructor
 import litellm
 from pydantic import BaseModel
 
+from src.domain.extraction_result import ExtractionUnitResult
 from src.domain.ports import AiExtractionPort
 from src.domain.product import ProductSchema
 
@@ -99,9 +101,14 @@ class LiteLLMAdapter(AiExtractionPort):
             logger.error(f"LLM extraction failed after retries: {str(e)}")
             raise
 
-    async def extract_products_from_file(self, file_bytes: bytes, mime_type: str) -> list[ProductSchema]:
+    async def extract_products_from_file(
+        self, file_bytes: bytes, mime_type: str
+    ) -> AsyncIterator[ExtractionUnitResult]:
         """
         Calls the LLM to extract the product catalog, supporting both images and text.
+        Yields one result per unit as it completes; a failed unit is reported
+        via ExtractionUnitResult.error, never raised, so it can't take down
+        the others.
         """
         if mime_type not in self.allowed_mime_types:
             error_msg = f"Unsupported MIME type: {mime_type}. Allowed types: {', '.join(self.allowed_mime_types)}"
@@ -115,14 +122,21 @@ class LiteLLMAdapter(AiExtractionPort):
             # message scales the prompt token count with page count and overflows
             # the context window on large catalogs. Concurrency is capped so a
             # large catalog doesn't fire dozens of simultaneous requests at once.
+            pages = self._render_pdf_pages(file_bytes)
+            total_units = len(pages)
             semaphore = asyncio.Semaphore(self.max_concurrent_pages)
 
-            async def _call_page(page_content: dict[str, object]) -> list[ProductSchema]:
+            async def _call_page(unit_index: int, page_content: dict[str, object]) -> ExtractionUnitResult:
                 async with semaphore:
-                    return await self._call_llm([page_content])
+                    try:
+                        products = await self._call_llm([page_content])
+                        return ExtractionUnitResult(unit_index=unit_index, total_units=total_units, products=products)
+                    except Exception as e:
+                        return ExtractionUnitResult(unit_index=unit_index, total_units=total_units, error=str(e))
 
-            results = await asyncio.gather(*(_call_page(p) for p in self._render_pdf_pages(file_bytes)))
-            return [product for page_products in results for product in page_products]
+            for coro in asyncio.as_completed([_call_page(i, p) for i, p in enumerate(pages)]):
+                yield await coro
+            return
 
         user_content: str | list[dict[str, object]]
         if mime_type.startswith("image/"):
@@ -131,4 +145,8 @@ class LiteLLMAdapter(AiExtractionPort):
         else:
             user_content = file_bytes.decode("utf-8", errors="ignore")
 
-        return await self._call_llm(user_content)
+        try:
+            products = await self._call_llm(user_content)
+            yield ExtractionUnitResult(unit_index=0, total_units=1, products=products)
+        except Exception as e:
+            yield ExtractionUnitResult(unit_index=0, total_units=1, error=str(e))

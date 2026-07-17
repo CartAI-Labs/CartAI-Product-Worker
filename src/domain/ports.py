@@ -1,5 +1,6 @@
-from typing import Protocol
+from typing import AsyncIterator, Protocol
 
+from src.domain.extraction_result import ExtractionUnitResult
 from src.domain.product import ProductSchema
 
 
@@ -44,9 +45,11 @@ class AiExtractionPort(Protocol):
     Defines the contract for the AI engine to extract products from a document.
     """
 
-    async def extract_products_from_file(self, file_bytes: bytes, mime_type: str) -> list[ProductSchema]:
+    def extract_products_from_file(self, file_bytes: bytes, mime_type: str) -> AsyncIterator[ExtractionUnitResult]:
         """
-        Takes raw file bytes (image or text) and returns a structured list of ProductSchemas.
+        Takes raw file bytes (image, PDF, or text) and yields one result per
+        extraction unit (e.g. one per PDF page) as each one completes. A
+        failure in one unit must never abort the others.
         """
         ...
 

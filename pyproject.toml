@@ -19,7 +19,8 @@ dependencies = [
     "pydantic-settings (>=2.14.2,<3.0.0)",
     "python-multipart (>=0.0.32,<0.0.33)",
     "surya-ocr (>=0.21.1,<0.22.0)",
-    "uvicorn (>=0.51.0,<0.52.0)"
+    "uvicorn (>=0.51.0,<0.52.0)",
+    "pymupdf (>=1.28.0,<2.0.0)"
 ]
 
 

@@ -33,6 +33,7 @@ ai_adapter = LiteLLMAdapter(
     allowed_mime_types=settings.allowed_mime_types,
     api_base=settings.llm_base_url,
     num_ctx=settings.llm_num_ctx,
+    max_concurrent_pages=settings.pdf_max_concurrent_pages,
 )
 
 use_case = ProcessCatalogUseCase(ai_gateway=ai_adapter, event_publisher=kafka_publisher, storage=storage_adapter)
